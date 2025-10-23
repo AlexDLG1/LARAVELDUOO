@@ -6,8 +6,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Laravel\Sanctum\HasApiTokens;
-use App\Models\Question;
 
 class User extends Authenticatable
 {
@@ -15,9 +13,9 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
-     * The attributes that are mass assignable.
+     * Atributos asignables en masa.
      *
-     * @var list<string>
+     * @var array<int, string>
      */
     protected $fillable = [
         'name',
@@ -26,9 +24,9 @@ class User extends Authenticatable
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
+     * Atributos ocultos para serialización.
      *
-     * @var list<string>
+     * @var array<int, string>
      */
     protected $hidden = [
         'password',
@@ -36,7 +34,7 @@ class User extends Authenticatable
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Casts de atributos.
      *
      * @return array<string, string>
      */
@@ -48,8 +46,11 @@ class User extends Authenticatable
         ];
     }
 
-	public function questions()
-	{
-	    return $this->hasMany(Question::class);
-	}
+    /**
+     * Relación: un usuario tiene muchas preguntas.
+     */
+    public function questions()
+    {
+        return $this->hasMany(Question::class);
+    }
 }

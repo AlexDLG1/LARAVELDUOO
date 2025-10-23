@@ -2,32 +2,39 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use App\Models\Question;
+use App\Models\User;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Seed the application's database.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-		$a = User::updateOrCreate(
+        // Usuarios demo
+        $demo = User::firstOrCreate(
             ['email' => 'demo@example.com'],
             ['name' => 'Usuario Demo', 'password' => Hash::make('password')]
         );
-        $b = User::updateOrCreate(
+
+        $otra = User::firstOrCreate(
             ['email' => 'otra@example.com'],
             ['name' => 'Otra Persona', 'password' => Hash::make('password')]
         );
 
-        Question::factory()->count(2)->create(['user_id' => $a->id]);
-		Question::factory()->count(1)->create(['user_id' => $b->id]);
+        // Preguntas de ejemplo
+        $this->call(QuestionSeeder::class);
+
+        // Opcional: asigna dueño alternando usuarios
+        $owners = [$demo->id, $otra->id];
+        $i = 0;
+
+        \App\Models\Question::query()->orderBy('id')->get()->each(function ($q) use (&$i, $owners) {
+            $q->user_id = $owners[$i % count($owners)];
+            $q->save();
+            $i++;
+        });
     }
 }
